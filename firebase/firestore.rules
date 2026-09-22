@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Schemes collection: Public read-only for beneficiaries
+    match /schemes/{schemeId} {
+      allow read: if true;
+      allow write: if false; // Only admin service accounts can update schemes
+    }
+
+    // Channel Partners directory: Public read-only
+    match /channelPartners/{partnerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // User Profiles: Beneficiaries can create and read their own profile
+    match /profiles/{profileId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null && request.auth.uid == profileId;
+    }
+
+    // Document checklist and submissions
+    match /documents/{documentId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Application tracking records
+    match /applications/{applicationId} {
+      allow create: if true;
+      allow read, update: if request.auth != null;
+    }
+  }
+}
